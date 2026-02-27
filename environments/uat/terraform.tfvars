@@ -1,0 +1,7 @@
+environment         = "uat"
+vpc_cidr            = "10.20.0.0/16"
+cluster_version     = "1.29"
+region              = "ap-south-1"
+oidc_thumbprint     = ""
+kms_key_id          = ""
+flow_logs_iam_role_arn = ""

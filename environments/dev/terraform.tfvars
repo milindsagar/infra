@@ -1,0 +1,7 @@
+environment        = "dev"
+vpc_cidr           = "10.10.0.0/16"
+region             = "ap-south-1"
+cluster_version    = "1.29"
+oidc_thumbprint    = ""
+kms_key_id         = ""
+flow_logs_iam_role_arn = ""

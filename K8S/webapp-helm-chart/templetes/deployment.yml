@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  namespace: production
+  labels:
+    app: nginx
+  annotations:
+    owner: devops-team
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+
+      serviceAccountName: devops-sa
+
+      priorityClassName: high-priority
+
+      nodeSelector:
+        disktype: ssd
+
+      tolerations:
+      - key: "dedicated"
+        operator: "Equal"
+        value: "devops"
+        effect: "NoSchedule"
+
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: "kubernetes.io/hostname"
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - nginx
+
+      containers:
+      - name: nginx
+        image: nginx:latest
+
+        envFrom:
+        - configMapRef:
+            name: app-config
+        - secretRef:
+            name: app-secret
+
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+
+        ports:
+        - containerPort: 80
+
+        volumeMounts:
+        - name: host-volume
+          mountPath: /usr/share/nginx/html
+
+        - name: empty-volume
+          mountPath: /cache
+
+        - name: persistent-storage
+          mountPath: /data
+
+      volumes:
+      - name: host-volume
+        hostPath:
+          path: /data/nginx
+
+      - name: empty-volume
+        emptyDir: {}
+
+      - name: persistent-storage
+        persistentVolumeClaim:
+          claimName: app-pvc
